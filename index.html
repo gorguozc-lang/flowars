@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alsu Türkoğlu | Çiçek Bahçesi</title>
+  <style>
+    :root {
+      --bg: #08110d;
+      --panel: rgba(252, 250, 244, .92);
+      --ink: #17211b;
+      --muted: #627069;
+      --leaf: #1f7a4b;
+      --leaf-soft: #b5dfbc;
+      --rose: #de6b8f;
+      --violet: #8257c6;
+      --gold: #f0bf4a;
+      --sky: #7dc7d8;
+      --shadow: 0 26px 80px rgba(0, 0, 0, .28);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #EEEEEE;
+      color: #17211b;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, .1), transparent 32%),
+        linear-gradient(140deg, #06110d, #172a21 52%, #241631);
+      animation: loaderHide .65s ease 3s forwards;
+    }
+
+    .loader-inner {
+      position: relative;
+      width: min(78vw, 520px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .loader-title {
+      position: relative;
+      z-index: 2;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 8vw, 6.5rem);
+      line-height: .92;
+      text-align: center;
+      color: #fff8e8;
+      text-shadow: 0 16px 38px rgba(0, 0, 0, .45);
+      animation: titleBloom 3s ease both;
+    }
+
+    .loader-petal {
+      position: absolute;
+      width: 26%;
+      height: 46%;
+      border-radius: 55% 55% 52% 52%;
+      background: linear-gradient(160deg, rgba(255, 247, 219, .95), rgba(222, 107, 143, .78));
+      transform-origin: 50% 96%;
+      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .28));
+      opacity: .94;
+      animation: petalOpen 3s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    .loader-petal:nth-child(1) { transform: rotate(0deg) translateY(-26%); animation-delay: .05s; }
+    .loader-petal:nth-child(2) { transform: rotate(45deg) translateY(-26%); animation-delay: .13s; background: linear-gradient(160deg, #fff4c9, #f0bf4a); }
+    .loader-petal:nth-child(3) { transform: rotate(90deg) translateY(-26%); animation-delay: .21s; background: linear-gradient(160deg, #eef9fa, #7dc7d8); }
+    .loader-petal:nth-child(4) { transform: rotate(135deg) translateY(-26%); animation-delay: .29s; background: linear-gradient(160deg, #f4e8ff, #8257c6); }
+    .loader-petal:nth-child(5) { transform: rotate(180deg) translateY(-26%); animation-delay: .37s; }
+    .loader-petal:nth-child(6) { transform: rotate(225deg) translateY(-26%); animation-delay: .45s; background: linear-gradient(160deg, #f7ffe9, #9dcc76); }
+    .loader-petal:nth-child(7) { transform: rotate(270deg) translateY(-26%); animation-delay: .53s; background: linear-gradient(160deg, #fff4c9, #f0bf4a); }
+    .loader-petal:nth-child(8) { transform: rotate(315deg) translateY(-26%); animation-delay: .61s; background: linear-gradient(160deg, #f4e8ff, #8257c6); }
+
+    .app {
+      min-height: 100vh;
+      opacity: 0;
+      animation: appIn .75s ease 3.05s forwards;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px clamp(18px, 4vw, 58px);
+      background: rgba(238, 238, 238, .82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(23, 33, 27, .12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #f8e8a4 0 13%, transparent 14%),
+        conic-gradient(from 10deg, #de6b8f, #f0bf4a, #7dc7d8, #8257c6, #de6b8f);
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 15px 26px rgba(0, 0, 0, .22);
+      flex: 0 0 auto;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-btn, .icon-btn, .primary-btn, .ghost-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 15px;
+      color: #17211b;
+      background: rgba(255, 255, 255, .68);
+      box-shadow: inset 0 0 0 1px rgba(23, 33, 27, .12);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .nav-btn:hover, .icon-btn:hover, .primary-btn:hover, .ghost-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, .96);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--rose), var(--violet));
+      box-shadow: 0 16px 30px rgba(130, 87, 198, .28);
+      color: #fff9ee;
+      font-weight: 800;
+    }
+
+    main { position: relative; }
+
+    .hero {
+      min-height: calc(100vh - 75px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 560px);
+      gap: clamp(26px, 5vw, 70px);
+      align-items: center;
+      padding: clamp(38px, 7vw, 96px) clamp(18px, 5vw, 78px) 42px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 28%, rgba(125, 199, 216, .28), transparent 25%),
+        radial-gradient(circle at 18% 74%, rgba(222, 107, 143, .16), transparent 27%);
+    }
+
+    .hero-copy { position: relative; z-index: 2; max-width: 770px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      color: #7b4d06;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3rem, 9vw, 8rem);
+      line-height: .9;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 24px 0 0;
+      max-width: 650px;
+      color: rgba(23, 33, 27, .78);
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      margin-top: 30px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .garden-stage {
+      position: relative;
+      min-height: 560px;
+      isolation: isolate;
+    }
+
+    .orbital-flower {
+      position: absolute;
+      width: clamp(180px, 28vw, 360px);
+      aspect-ratio: 1;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      animation: slowSpin 24s linear infinite, flowerColorCycle 7s linear infinite;
+      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .24));
+    }
+
+    .orbital-flower span {
+      position: absolute;
+      inset: 7% 38%;
+      border-radius: 50% 50% 46% 46%;
+      transform-origin: 50% 93%;
+      background: linear-gradient(160deg, rgba(255, 252, 232, .96), rgba(222, 107, 143, .72));
+      animation: breathe 3.6s ease-in-out infinite;
+    }
+
+    .orbital-flower span:nth-child(1) { transform: rotate(0deg) translateY(-25%); }
+    .orbital-flower span:nth-child(2) { transform: rotate(45deg) translateY(-25%); background: linear-gradient(160deg, #fff5c9, #f0bf4a); }
+    .orbital-flower span:nth-child(3) { transform: rotate(90deg) translateY(-25%); background: linear-gradient(160deg, #e8fbff, #7dc7d8); }
+    .orbital-flower span:nth-child(4) { transform: rotate(135deg) translateY(-25%); background: linear-gradient(160deg, #f2e6ff, #8257c6); }
+    .orbital-flower span:nth-child(5) { transform: rotate(180deg) translateY(-25%); }
+    .orbital-flower span:nth-child(6) { transform: rotate(225deg) translateY(-25%); background: linear-gradient(160deg, #efffdc, #1f7a4b); }
+    .orbital-flower span:nth-child(7) { transform: rotate(270deg) translateY(-25%); background: linear-gradient(160deg, #e8fbff, #7dc7d8); }
+    .orbital-flower span:nth-child(8) { transform: rotate(315deg) translateY(-25%); background: linear-gradient(160deg, #fff5c9, #f0bf4a); }
+
+    .spark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c98724;
+      box-shadow: 0 0 28px rgba(201, 135, 36, .75);
+      opacity: .8;
+      animation: floatUp var(--dur) ease-in-out infinite;
+      left: var(--x);
+      top: var(--y);
+    }
+
+    .section {
+      padding: 72px clamp(18px, 5vw, 78px);
+      position: relative;
+    }
+
+    .section-title {
+      margin: 0 0 22px;
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .flower-card {
+      min-height: 260px;
+      padding: 20px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .78);
+      color: #17211b;
+      box-shadow: inset 0 0 0 1px rgba(23, 33, 27, .08), var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .flower-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      right: -54px;
+      bottom: -60px;
+      background: conic-gradient(from 20deg, var(--rose), var(--gold), var(--sky), var(--violet), var(--rose));
+      opacity: .7;
+      filter: blur(.2px);
+      animation: slowSpin 18s linear infinite;
+    }
+
+    .flower-card h3 { margin: 0 0 12px; font-size: 1.35rem; }
+    .flower-card p { margin: 0; color: rgba(23, 33, 27, .74); line-height: 1.6; position: relative; }
+
+    .gallery-wrap {
+      padding-top: 28px;
+      position: relative;
+    }
+
+    .gallery {
+      position: relative;
+      min-height: min(78vh, 760px);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .11);
+      background: #0c1712;
+    }
+
+    .track {
+      height: 100%;
+      min-height: min(78vh, 760px);
+      display: flex;
+      transition: transform .82s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(300px, 1.05fr);
+      align-items: stretch;
+      background: var(--slide-bg);
+      overflow: hidden;
+    }
+
+    .photo-side {
+      position: relative;
+      min-height: 520px;
+      overflow: hidden;
+      background: #0c1712;
+    }
+
+    .photo-side img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      filter: saturate(1.08) contrast(1.03);
+    }
+
+    .generated-photo {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .34), transparent 5%),
+        radial-gradient(circle at 45% 46%, var(--c1) 0 7%, transparent 8%),
+        radial-gradient(circle at 55% 46%, var(--c2) 0 7%, transparent 8%),
+        radial-gradient(circle at 50% 37%, var(--c3) 0 8%, transparent 9%),
+        radial-gradient(circle at 50% 55%, var(--c4) 0 8%, transparent 9%),
+        radial-gradient(circle at 42% 57%, var(--c2) 0 6%, transparent 7%),
+        radial-gradient(circle at 58% 57%, var(--c1) 0 6%, transparent 7%),
+        linear-gradient(145deg, rgba(255, 255, 255, .12), transparent 36%),
+        var(--scene);
+      animation: photoPulse 7s ease-in-out infinite;
+    }
+
+    .generated-photo::before,
+    .generated-photo::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
+      transform: rotate(var(--r));
+      opacity: .55;
+      animation: shimmer 5s ease-in-out infinite;
+    }
+
+    .generated-photo::before { width: 14px; height: 72%; left: 28%; top: 9%; --r: 14deg; }
+    .generated-photo::after { width: 10px; height: 62%; right: 23%; bottom: 8%; --r: -18deg; animation-delay: 1.3s; }
+
+    .slide-copy {
+      padding: clamp(28px, 5vw, 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff9ee;
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, rgba(0, 0, 0, .16), rgba(0, 0, 0, .34));
+    }
+
+    .flower-name {
+      margin: 0 0 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.4rem, 6vw, 6.8rem);
+      line-height: .9;
+      letter-spacing: 0;
+    }
+
+    .slide-kicker {
+      color: #ffe7a3;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .slide-copy p {
+      margin: 0;
+      color: rgba(255, 249, 238, .84);
+      line-height: 1.72;
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      max-width: 660px;
+    }
+
+    .controls {
+      position: absolute;
+      inset: auto 22px 22px 22px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .controls > * { pointer-events: auto; }
+    .arrow-group, .dots { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: rgba(5, 10, 8, .58);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border: 0;
+      border-radius: 50%;
+      padding: 0;
+      background: rgba(255, 255, 255, .36);
+    }
+
+    .dot.active { width: 34px; border-radius: 999px; background: #fff4b8; }
+
+    .corner-wipe {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .corner-wipe span {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      background: rgba(255, 249, 238, .9);
+      opacity: 0;
+    }
+
+    .corner-wipe span:nth-child(1) { left: 0; top: 0; transform-origin: 0 0; }
+    .corner-wipe span:nth-child(2) { right: 0; top: 0; transform-origin: 100% 0; }
+    .corner-wipe span:nth-child(3) { left: 0; bottom: 0; transform-origin: 0 100%; }
+    .corner-wipe span:nth-child(4) { right: 0; bottom: 0; transform-origin: 100% 100%; }
+    .corner-wipe.run span { animation: cornerIn .72s ease; }
+
+    .thanks {
+      min-height: 46vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 76px 20px 96px;
+    }
+
+    .thanks h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 7vw, 7rem);
+      line-height: .95;
+      color: #17211b;
+    }
+
+    .admin-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+      background: rgba(0, 0, 0, .46);
+      backdrop-filter: blur(10px);
+    }
+
+    .admin-shell.open { display: flex; }
+
+    .admin-panel {
+      width: min(100%, 520px);
+      overflow: auto;
+      background: #fffaf0;
+      color: var(--ink);
+      padding: 24px;
+      box-shadow: -25px 0 60px rgba(0, 0, 0, .35);
+    }
+
+    .admin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .admin-head h2 { margin: 0; font-size: 1.55rem; }
+    .field { display: grid; gap: 7px; margin: 13px 0; }
+    .field label { font-weight: 800; color: #27342d; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid #d8d0c2;
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: #17211b;
+    }
+    .field textarea { min-height: 108px; resize: vertical; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .dark-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: #fff;
+      background: #17211b;
+    }
+    .light-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: #17211b;
+      background: #e8dfcf;
+    }
+    .hint { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .status { min-height: 22px; font-weight: 800; color: var(--leaf); }
+
+    @keyframes loaderHide { to { opacity: 0; visibility: hidden; } }
+    @keyframes appIn { to { opacity: 1; } }
+    @keyframes titleBloom {
+      0% { transform: scale(.84); opacity: 0; filter: blur(10px); }
+      50% { opacity: 1; filter: blur(0); }
+      100% { transform: scale(1); }
+    }
+    @keyframes petalOpen {
+      0% { opacity: 0; scale: .16; filter: blur(10px); }
+      60% { opacity: 1; scale: 1.08; filter: blur(0); }
+      100% { scale: 1; }
+    }
+    @keyframes slowSpin { to { rotate: 360deg; } }
+    @keyframes flowerColorCycle {
+      0% { filter: hue-rotate(0deg) saturate(1.05) drop-shadow(0 28px 34px rgba(0, 0, 0, .24)); }
+      25% { filter: hue-rotate(80deg) saturate(1.35) drop-shadow(0 28px 34px rgba(31, 122, 75, .28)); }
+      50% { filter: hue-rotate(170deg) saturate(1.45) drop-shadow(0 28px 34px rgba(125, 199, 216, .3)); }
+      75% { filter: hue-rotate(260deg) saturate(1.35) drop-shadow(0 28px 34px rgba(130, 87, 198, .3)); }
+      100% { filter: hue-rotate(360deg) saturate(1.05) drop-shadow(0 28px 34px rgba(0, 0, 0, .24)); }
+    }
+    @keyframes breathe { 50% { scale: 1.08; filter: brightness(1.12); } }
+    @keyframes floatUp {
+      0%, 100% { translate: 0 0; opacity: .25; }
+      50% { translate: 0 -42px; opacity: .9; }
+    }
+    @keyframes photoPulse { 50% { transform: scale(1.04); filter: saturate(1.2); } }
+    @keyframes shimmer { 50% { opacity: .95; transform: rotate(var(--r)) translateY(20px); } }
+    @keyframes cornerIn {
+      0% { opacity: 0; transform: scale(0); }
+      45% { opacity: .9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0); }
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .garden-stage { min-height: 380px; }
+      .intro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide { grid-template-columns: 1fr; }
+      .photo-side, .photo-side img { min-height: 360px; }
+      .slide-copy { min-height: 360px; padding-bottom: 92px; }
+    }
+
+    @media (max-width: 620px) {
+      header { align-items: flex-start; flex-direction: column; }
+      nav { justify-content: flex-start; }
+      .intro-grid { grid-template-columns: 1fr; }
+      .controls { position: static; padding: 14px; background: rgba(0, 0, 0, .32); }
+      .gallery, .track { min-height: auto; }
+      .slide-copy { min-height: 420px; }
+      .admin-panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" aria-label="Yukleniyor">
+    <div class="loader-inner">
+      <i class="loader-petal"></i><i class="loader-petal"></i><i class="loader-petal"></i><i class="loader-petal"></i>
+      <i class="loader-petal"></i><i class="loader-petal"></i><i class="loader-petal"></i><i class="loader-petal"></i>
+      <div class="loader-title">Alsu<br>Türkoğlu</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Alsu Türkoğlu Çiçek Atlası</span></div>
+      <nav>
+        <button class="nav-btn" data-jump="#bilgi">Bilgi</button>
+        <button class="nav-btn" data-jump="#galeri">Galeri</button>
+        <button class="primary-btn" id="adminOpen">Admin Paneli</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Canlı, animatik ve öğretici çiçek sunumu</div>
+          <h1>Çiçeklerin zarif dünyası</h1>
+          <p id="siteIntro">Bu web sitesi Hoya, gece kraliçesi, orkide ve menekşe çiçeklerini tanıtır. Her bölümde çiçeklerin görünümü, bakımı ve etkileyici özellikleri animasyonlu bir anlatımla sunulur.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" data-jump="#galeri">Sunumu Başlat</button>
+            <button class="ghost-btn" data-jump="#bilgi">Çiçekleri Gör</button>
+          </div>
+        </div>
+        <div class="garden-stage" aria-hidden="true">
+          <div class="orbital-flower"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <i class="spark" style="--x:12%;--y:28%;--dur:5.2s"></i>
+          <i class="spark" style="--x:80%;--y:20%;--dur:6.7s"></i>
+          <i class="spark" style="--x:72%;--y:78%;--dur:5.9s"></i>
+          <i class="spark" style="--x:22%;--y:72%;--dur:7.1s"></i>
+          <i class="spark" style="--x:48%;--y:12%;--dur:6.2s"></i>
+        </div>
+      </section>
+
+      <section class="section" id="bilgi">
+        <h2 class="section-title">Dört özel çiçek</h2>
+        <div class="intro-grid" id="introGrid"></div>
+      </section>
+
+      <section class="section gallery-wrap" id="galeri">
+        <h2 class="section-title">Animatik galeri</h2>
+        <div class="gallery">
+          <div class="track" id="track"></div>
+          <div class="corner-wipe" id="wipe"><span></span><span></span><span></span><span></span></div>
+          <div class="controls">
+            <div class="arrow-group">
+              <button class="icon-btn" id="prev" aria-label="Onceki slayt">‹</button>
+              <button class="icon-btn" id="next" aria-label="Sonraki slayt">›</button>
+            </div>
+            <div class="dots" id="dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="thanks">
+        <h2 id="thanksText">Beni dinlediğiniz için teşekkürler</h2>
+      </section>
+    </main>
+  </div>
+
+  <aside class="admin-shell" id="adminShell" aria-hidden="true">
+    <div class="admin-panel">
+      <div class="admin-head">
+        <h2>Admin Paneli</h2>
+        <button class="light-btn" id="adminClose">Kapat</button>
+      </div>
+
+      <div id="loginBox">
+        <p class="hint">Siteyi düzenlemek için şifreyi gir.</p>
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input id="password" type="password" autocomplete="current-password">
+        </div>
+        <button class="dark-btn" id="loginBtn">Giriş Yap</button>
+      </div>
+
+      <div id="editorBox" hidden>
+        <p class="hint">Buradan giriş yazısını, kapanış metnini, çiçek bilgilerini ve tüm slayt fotoğraflarını değiştirebilirsin. Fotoğraf yükleme bu tarayıcıda kalıcı olarak saklanır.</p>
+        <div class="field">
+          <label for="introEdit">İlk sayfa bilgisi</label>
+          <textarea id="introEdit"></textarea>
+        </div>
+        <div class="field">
+          <label for="thanksEdit">Son yazı</label>
+          <input id="thanksEdit">
+        </div>
+        <div class="field">
+          <label for="slideSelect">Düzenlenecek slayt</label>
+          <select id="slideSelect"></select>
+        </div>
+        <div class="field">
+          <label for="flowerNameEdit">Çiçek adı</label>
+          <input id="flowerNameEdit">
+        </div>
+        <div class="field">
+          <label for="captionEdit">Slayt bilgisi</label>
+          <textarea id="captionEdit"></textarea>
+        </div>
+        <div class="field">
+          <label for="photoUpload">Fotoğraf değiştir</label>
+          <input id="photoUpload" type="file" accept="image/*">
+        </div>
+        <div class="admin-actions">
+          <button class="dark-btn" id="saveSlide">Kaydet</button>
+          <button class="light-btn" id="resetSlide">Bu fotoğrafı sıfırla</button>
+          <button class="light-btn" id="exportData">Dışa aktar</button>
+          <button class="light-btn" id="importData">İçe aktar</button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+        <p class="status" id="status"></p>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const PASS = "As2015";
+    const STORE_KEY = "alsu-flower-site-v1";
+    const flowers = [
+      {
+        name: "Hoya",
+        short: "Mum çiçeği olarak da bilinen Hoya, parlak yaprakları ve yıldız biçimli kokulu çiçekleriyle tanınır.",
+        colors: ["#f7d7df", "#f0bf4a", "#fff8e8", "#de6b8f"],
+        scene: "linear-gradient(135deg, #163b2b, #31513b 45%, #f3d5d9)",
+        facts: [
+          "Hoya, kalın ve parlak yaprakları sayesinde suyu uzun süre saklayabilir. Bu nedenle fazla sulamadan çok, aydınlık ve dengeli bakım ister.",
+          "Çiçekleri küçük yıldız kümeleri gibi açar. Uygun ışıkta aynı sap üzerinden tekrar tekrar tomurcuk verebilir.",
+          "Hoya için en iyi ortam, direkt yakmayan güçlü ışık ve iyi süzülen topraktır. Köklerin hava alması bitkiyi mutlu eder.",
+          "Bazı Hoya türleri akşam saatlerinde daha belirgin koku yayar. Bu özellik onu ev koleksiyonlarında çok özel kılar.",
+          "Hoya sabırlı bakımı ödüllendirir: yerini severse uzun yıllar boyunca zarif salkımlar halinde çiçeklenir."
+        ]
+      },
+      {
+        name: "Gece Kraliçesi",
+        short: "Gece kraliçesi, geceleri açan büyük ve etkileyici çiçekleriyle dramatik bir güzelliğe sahiptir.",
+        colors: ["#fff8e8", "#7dc7d8", "#d9fff5", "#8257c6"],
+        scene: "linear-gradient(135deg, #07101d, #243353 54%, #8fcbd2)",
+        facts: [
+          "Gece kraliçesi çoğu zaman akşam saatlerinde açar ve çiçeği kısa süreliğine tüm ihtişamını gösterir.",
+          "Büyük beyaz çiçekleri karanlık fonda parladığı için doğada gece ziyaretçilerini kendine çeker.",
+          "Bu bitki geçirgen toprak, dikkatli sulama ve aydınlık bir konum ister. Fazla su köklerini zorlayabilir.",
+          "Tomurcuk oluştuğunda bitkiyi sık yer değiştirmemek iyi olur. Sabit ortam çiçeklenmeyi destekler.",
+          "Gece kraliçesi, bekleyişiyle de gösterisiyle de unutulmazdır; açtığı an bahçenin sahnesi ona kalır."
+        ]
+      },
+      {
+        name: "Orkide",
+        short: "Orkide, zarif formu ve uzun süre kalabilen çiçekleriyle evlerin en seçkin süs bitkilerindendir.",
+        colors: ["#f1ddff", "#ffedf7", "#8257c6", "#f0bf4a"],
+        scene: "linear-gradient(135deg, #2a1738, #5e4779 48%, #f2d7ff)",
+        facts: [
+          "Orkideler doğada çoğunlukla ağaçlara tutunarak yaşar. Bu yüzden kökleri hava almayı sever.",
+          "Şeffaf saksı ve orkide kabuğu, kök sağlığını izlemeyi ve doğru nem dengesini kurmayı kolaylaştırır.",
+          "Orkide direkt güneş yerine aydınlık ama filtrelenmiş ışıkta daha sağlıklı gelişir.",
+          "Çiçekleri haftalarca canlı kalabilir. Bu uzun gösteri, orkideyi zarafetin sembollerinden biri yapar.",
+          "Çiçek sapı kuruduktan sonra doğru budama ve düzenli bakım yeni sürgünlerin oluşmasına yardım eder."
+        ]
+      },
+      {
+        name: "Menekşe",
+        short: "Menekşe, yumuşak yaprakları ve renkli çiçekleriyle küçük alanlara bile neşeli bir bahçe hissi verir.",
+        colors: ["#8257c6", "#bca7ff", "#fff6cf", "#7dc7d8"],
+        scene: "linear-gradient(135deg, #182443, #53366d 50%, #bddfd8)",
+        facts: [
+          "Menekşe kompakt yapısıyla pencere önlerinde ve küçük saksılarda çok sevilen bir çiçektir.",
+          "Yapraklarına su değdirmeden, toprağı nemli kalacak şekilde sulamak menekşenin sağlıklı görünmesini sağlar.",
+          "Dolaylı ışıkta canlı renklerini korur. Çok sert güneş yapraklarda leke oluşturabilir.",
+          "Düzenli solmuş çiçek temizliği, yeni tomurcukların gelişmesini teşvik eder.",
+          "Menekşe narin görünür ama doğru ritmi bulunca yılın farklı dönemlerinde yeniden çiçek açabilir."
+        ]
+      }
+    ];
+
+    const defaultData = {
+      intro: document.getElementById("siteIntro").textContent,
+      thanks: document.getElementById("thanksText").textContent,
+      slides: flowers.flatMap((flower) => flower.facts.map((fact, index) => ({
+        flower: flower.name,
+        caption: fact,
+        image: "",
+        palette: flower.colors,
+        scene: flower.scene,
+        order: index + 1
+      })))
+    };
+
+    let data = loadData();
+    let index = 0;
+    let timer = null;
+    let adminOpen = false;
+
+    const track = document.getElementById("track");
+    const dots = document.getElementById("dots");
+    const wipe = document.getElementById("wipe");
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (saved && Array.isArray(saved.slides) && saved.slides.length === 20) return saved;
+      } catch (error) {}
+      return structuredClone(defaultData);
+    }
+
+    function persist() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    }
+
+    function renderIntro() {
+      document.getElementById("siteIntro").textContent = data.intro;
+      document.getElementById("thanksText").textContent = data.thanks;
+      const grid = document.getElementById("introGrid");
+      grid.innerHTML = flowers.map((flower) => `<article class="flower-card"><h3>${flower.name}</h3><p>${flower.short}</p></article>`).join("");
+    }
+
+    function renderGallery() {
+      track.innerHTML = data.slides.map((slide, i) => {
+        const img = slide.image ? `<img src="${slide.image}" alt="${slide.flower} fotografi ${slide.order}">` : `<div class="generated-photo" style="--c1:${slide.palette[0]};--c2:${slide.palette[1]};--c3:${slide.palette[2]};--c4:${slide.palette[3]};--scene:${slide.scene}"></div>`;
+        return `<article class="slide" style="--slide-bg:${slide.scene}">
+          <div class="photo-side">${img}</div>
+          <div class="slide-copy">
+            <div class="slide-kicker">${String(i + 1).padStart(2, "0")} / 20</div>
+            <h3 class="flower-name">${slide.flower}</h3>
+            <p>${slide.caption}</p>
+          </div>
+        </article>`;
+      }).join("");
+      dots.innerHTML = data.slides.map((_, i) => `<button class="dot ${i === index ? "active" : ""}" aria-label="Slayt ${i + 1}" data-index="${i}"></button>`).join("");
+      moveTo(index, false);
+      fillSelect();
+    }
+
+    function moveTo(nextIndex, animate = true) {
+      index = (nextIndex + data.slides.length) % data.slides.length;
+      if (animate) {
+        wipe.classList.remove("run");
+        void wipe.offsetWidth;
+        wipe.classList.add("run");
+      }
+      track.style.transform = `translateX(-${index * 100}%)`;
+      document.querySelectorAll(".dot").forEach((dot, i) => dot.classList.toggle("active", i === index));
+      document.getElementById("slideSelect").value = String(index);
+      loadEditorSlide();
+    }
+
+    function startAuto() {
+      clearInterval(timer);
+      if (adminOpen) return;
+      timer = setInterval(() => moveTo(index + 1), 6500);
+    }
+
+    function stopAuto() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function fillSelect() {
+      const select = document.getElementById("slideSelect");
+      select.innerHTML = data.slides.map((slide, i) => `<option value="${i}">${i + 1}. ${slide.flower}</option>`).join("");
+      select.value = String(index);
+    }
+
+    function loadEditorSlide() {
+      const select = document.getElementById("slideSelect");
+      if (!select.options.length) return;
+      const slide = data.slides[Number(select.value || index)];
+      document.getElementById("flowerNameEdit").value = slide.flower;
+      document.getElementById("captionEdit").value = slide.caption;
+    }
+
+    document.querySelectorAll("[data-jump]").forEach((button) => {
+      button.addEventListener("click", () => document.querySelector(button.dataset.jump).scrollIntoView({ behavior: "smooth" }));
+    });
+
+    document.getElementById("prev").addEventListener("click", () => { moveTo(index - 1); startAuto(); });
+    document.getElementById("next").addEventListener("click", () => { moveTo(index + 1); startAuto(); });
+    dots.addEventListener("click", (event) => {
+      const dot = event.target.closest(".dot");
+      if (!dot) return;
+      moveTo(Number(dot.dataset.index));
+      startAuto();
+    });
+
+    const adminShell = document.getElementById("adminShell");
+    document.getElementById("adminOpen").addEventListener("click", () => {
+      adminOpen = true;
+      stopAuto();
+      adminShell.classList.add("open");
+      adminShell.setAttribute("aria-hidden", "false");
+      document.getElementById("introEdit").value = data.intro;
+      document.getElementById("thanksEdit").value = data.thanks;
+      loadEditorSlide();
+    });
+    document.getElementById("adminClose").addEventListener("click", () => {
+      adminOpen = false;
+      adminShell.classList.remove("open");
+      adminShell.setAttribute("aria-hidden", "true");
+      startAuto();
+    });
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const ok = document.getElementById("password").value === PASS;
+      document.getElementById("status").textContent = ok ? "Giriş başarılı." : "";
+      if (!ok) {
+        alert("Şifre hatalı.");
+        return;
+      }
+      document.getElementById("loginBox").hidden = true;
+      document.getElementById("editorBox").hidden = false;
+    });
+    document.getElementById("slideSelect").addEventListener("change", (event) => {
+      moveTo(Number(event.target.value));
+      startAuto();
+    });
+    document.getElementById("saveSlide").addEventListener("click", async () => {
+      const selected = Number(document.getElementById("slideSelect").value);
+      data.intro = document.getElementById("introEdit").value.trim() || defaultData.intro;
+      data.thanks = document.getElementById("thanksEdit").value.trim() || defaultData.thanks;
+      data.slides[selected].flower = document.getElementById("flowerNameEdit").value.trim() || data.slides[selected].flower;
+      data.slides[selected].caption = document.getElementById("captionEdit").value.trim() || data.slides[selected].caption;
+      const file = document.getElementById("photoUpload").files[0];
+      if (file) data.slides[selected].image = await fileToDataUrl(file);
+      persist();
+      renderIntro();
+      renderGallery();
+      moveTo(selected);
+      document.getElementById("photoUpload").value = "";
+      document.getElementById("status").textContent = "Değişiklikler kaydedildi.";
+    });
+    document.getElementById("resetSlide").addEventListener("click", () => {
+      const selected = Number(document.getElementById("slideSelect").value);
+      data.slides[selected].image = "";
+      persist();
+      renderGallery();
+      moveTo(selected);
+      document.getElementById("status").textContent = "Bu slaytın fotoğrafı varsayılan görsele döndü.";
+    });
+    document.getElementById("exportData").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "alsu-cicek-sitesi-ayarlar.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById("importData").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (!Array.isArray(imported.slides) || imported.slides.length !== 20) throw new Error("bad data");
+        data = imported;
+        persist();
+        renderIntro();
+        renderGallery();
+        moveTo(0);
+        document.getElementById("status").textContent = "Ayarlar içe aktarıldı.";
+      } catch (error) {
+        alert("Bu ayar dosyası okunamadı.");
+      }
+    });
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    renderIntro();
+    renderGallery();
+    startAuto();
+  </script>
+</body>
+</html>
